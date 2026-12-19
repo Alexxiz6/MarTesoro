@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0816" />
+  <title>Para Nayu — Orilla de Rodrigo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0816;
+      --gold: #e7c06f;
+      --cream: #fbf4e8;
+      --ink: #2b1e14;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--cream);
+    }
+
+    #scene {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* HUD superior minimalista */
+    .hud-bar {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      background: rgba(14, 10, 24, 0.48);
+      border: 1px solid rgba(231, 192, 111, 0.36);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--cream);
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.16s ease, background 0.25s ease, border-color 0.25s ease;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hud-btn:hover {
+      background: rgba(24, 18, 38, 0.72);
+      border-color: rgba(231, 192, 111, 0.7);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.94);
+    }
+
+    .hud-btn.active {
+      background: rgba(231, 192, 111, 0.24);
+      border-color: rgba(231, 192, 111, 0.88);
+      color: #fff6df;
+    }
+
+    .hud-icon {
+      width: 36px;
+      padding: 0;
+      font-size: 15px;
+    }
+
+    .hud-link {
+      text-decoration: none;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      padding: 0 11px;
+    }
+
+    /* Narración superior posicionada un poco más abajo */
+    #caption {
+      position: fixed;
+      top: calc(74px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 92%;
+      max-width: 600px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 15;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.16rem, 4vw, 1.8rem);
+      letter-spacing: 0.015em;
+      color: #fff6e6;
+      text-shadow: 0 2px 18px rgba(8, 5, 16, 0.9);
+      opacity: 0;
+      transition: opacity 0.65s ease;
+    }
+
+    #caption.show {
+      opacity: 1;
+    }
+
+    /* Contador discreto de botellas */
+    #bottleBadge {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(14, 10, 24, 0.52);
+      border: 1px solid rgba(231, 192, 111, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(251, 244, 232, 0.94);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    #bottleBadge.show {
+      opacity: 1;
+    }
+
+    /* Modales */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(10, 7, 18, 0.74);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Pergamino antiguo para las botellas */
+    .parchment-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+      filter: drop-shadow(0 26px 48px rgba(0, 0, 0, 0.72));
+      transform: translateY(14px) scale(0.96) rotate(-0.5deg);
+      transition: transform 0.38s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+
+    .modal-overlay.open .parchment-wrap {
+      transform: translateY(0) scale(1) rotate(-0.5deg);
+    }
+
+    .letter-card {
+      position: relative;
+      padding: 40px 30px 34px;
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(138, 92, 46, 0.22), transparent 44%),
+        radial-gradient(ellipse at 86% 84%, rgba(120, 76, 36, 0.28), transparent 48%),
+        radial-gradient(ellipse at 72% 18%, rgba(164, 118, 66, 0.16), transparent 36%),
+        linear-gradient(168deg, #f1e1bf 0%, #e4ca9a 48%, #d2b07a 100%);
+      color: var(--ink);
+      text-align: center;
+      clip-path: polygon(
+        1% 2%, 14% 0%, 29% 1.8%, 45% 0.3%, 63% 1.5%, 79% 0.2%, 94% 1.6%, 99.5% 4%,
+        98.5% 19%, 100% 34%, 98.4% 51%, 99.8% 68%, 98.6% 84%, 99.4% 96.5%,
+        89% 99.5%, 74% 98.1%, 57% 99.8%, 41% 98.4%, 24% 99.6%, 9% 98.2%, 1.2% 96.5%,
+        0.2% 81%, 1.8% 65%, 0.4% 49%, 1.9% 31%, 0.2% 15%
+      );
+      box-shadow:
+        inset 0 0 38px rgba(102, 62, 24, 0.36),
+        inset 0 0 10px rgba(72, 40, 14, 0.45);
+    }
+
+    .wax-seal {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #c14a44 0%, #8a2420 68%, #5c1412 100%);
+      box-shadow: 0 4px 10px rgba(68, 16, 14, 0.45), inset 0 1px 3px rgba(255, 210, 198, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f9e4d4;
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .letter-meta {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #6b492c;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .letter-divider {
+      width: 64px;
+      height: 1px;
+      margin: 0 auto 18px;
+      background: linear-gradient(90deg, transparent, rgba(96, 62, 30, 0.55), transparent);
+    }
+
+    .letter-card p {
+      margin: 0 0 18px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.32rem;
+      line-height: 1.56;
+      color: #2d1d11;
+      text-shadow: 0 1px 0 rgba(255, 244, 220, 0.35);
+    }
+
+    .letter-sign {
+      font-family: 'Caveat', cursive !important;
+      font-size: 1.95rem !important;
+      color: #4d2f18 !important;
+      margin-bottom: 22px !important;
+    }
+
+    .highlight-phrase {
+      color: #7c241d;
+      font-weight: 700;
+      text-shadow: 0 0 10px rgba(231, 192, 111, 0.55);
+      border-bottom: 1.5px solid rgba(124, 36, 29, 0.35);
+      padding-bottom: 1px;
+    }
+
+    .paper-btn {
+      padding: 11px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(92, 58, 28, 0.48);
+      background: rgba(96, 62, 30, 0.16);
+      color: #2b1b0f;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.22s ease, transform 0.15s ease;
+    }
+
+    .paper-btn:hover {
+      background: rgba(96, 62, 30, 0.26);
+    }
+
+    .paper-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Candado numérico del cofre */
+    .lock-card {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      background: linear-gradient(170deg, #271a12 0%, #140d09 100%);
+      border: 1px solid rgba(231, 192, 111, 0.46);
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 224, 150, 0.14);
+      text-align: center;
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.34s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+
+    .modal-overlay.open .lock-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .lock-emblem {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(231, 192, 111, 0.26), rgba(80, 52, 22, 0.35));
+      border: 1px solid rgba(231, 192, 111, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+    }
+
+    .lock-card h3 {
+      margin: 0 0 8px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    .lock-card p {
+      margin: 0 0 14px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.14rem;
+      line-height: 1.45;
+      color: #f0e2c9;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(231, 192, 111, 0.45);
+      background: rgba(10, 6, 4, 0.82);
+      color: #fff6e0;
+      font-family: 'Cinzel', serif;
+      font-size: 1.38rem;
+      letter-spacing: 0.28em;
+      text-indent: 0.28em;
+      text-align: center;
+      outline: none;
+      margin-bottom: 8px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .code-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(231, 192, 111, 0.18);
+    }
+
+    .code-error {
+      min-height: 18px;
+      font-size: 12px;
+      color: #ff9c9c;
+      margin-bottom: 10px;
+    }
+
+    .lock-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .hint-toggle-btn {
+      background: transparent;
+      border: 1px solid rgba(231, 192, 111, 0.35);
+      color: rgba(231, 192, 111, 0.92);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 999px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .hint-toggle-btn:hover {
+      background: rgba(231, 192, 111, 0.16);
+      color: #fff2cc;
+    }
+
+    .hint-box {
+      display: none;
+      margin-top: 12px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(231, 192, 111, 0.08);
+      border: 1px solid rgba(231, 192, 111, 0.26);
+      text-align: center;
+    }
+
+    .hint-box.open {
+      display: block;
+    }
+
+    .hint-box p {
+      margin: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.04rem;
+      line-height: 1.46;
+      color: #f4e6cf;
+    }
+
+    /* Álbum del tesoro */
+    .treasure-album {
+      width: 100%;
+      max-width: 780px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 34px 24px 28px;
+      background: #fdfbf7;
+      color: var(--ink);
+      border: 1px solid rgba(138, 114, 88, 0.18);
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.48), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+      text-align: center;
+      transform: translateY(16px) scale(0.97);
+      transition: transform 0.38s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+
+    .modal-overlay.open .treasure-album {
+      transform: translateY(0) scale(1);
+    }
+
+    .treasure-album h2 {
+      margin: 0 0 24px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: clamp(1.24rem, 3.6vw, 1.66rem);
+      font-weight: 500;
+      color: #2b211a;
+      letter-spacing: 0.06em;
+    }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .polaroid {
+      background: #ffffff;
+      padding: 10px 10px 18px;
+      border-radius: 6px;
+      border: 1px solid rgba(120, 102, 82, 0.14);
+      box-shadow: 0 12px 28px rgba(42, 30, 18, 0.08);
+      transition: transform 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    .polaroid:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 34px rgba(42, 30, 18, 0.14);
+    }
+
+    .polaroid-frame {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 3px;
+      overflow: hidden;
+      background: #f2ede6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .polaroid-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(155deg, #f6f0e6 0%, #ebe1d3 100%);
+      color: #b79d82;
+      font-size: 28px;
+    }
+
+    .album-note {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.18rem;
+      color: #5b4a3a;
+      margin: 0 auto 22px;
+      line-height: 1.48;
+      max-width: 520px;
+    }
+
+    /* Overlay de Catalejo Pirata / Telescopio Celestial */
+    .spyglass-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(6, 8, 22, 0.94) 0%, rgba(1, 2, 7, 0.98) 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .spyglass-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .spyglass-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0.86);
+      transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+
+    .spyglass-overlay.open .spyglass-stage {
+      transform: scale(1);
+    }
+
+    .spyglass-lens {
+      position: relative;
+      width: min(86vw, 80vh, 450px);
+      height: min(86vw, 80vh, 450px);
+      border-radius: 50%;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 32% 28%, rgba(124, 78, 178, 0.32) 0%, transparent 52%),
+        radial-gradient(ellipse at 72% 70%, rgba(56, 114, 198, 0.28) 0%, transparent 50%),
+        radial-gradient(ellipse at 54% 48%, rgba(212, 168, 255, 0.14) 0%, transparent 40%),
+        linear-gradient(135deg, #060918 0%, #0d1636 46%, #181136 72%, #050712 100%);
+      border: 11px solid #8a6a30;
+      box-shadow:
+        0 0 0 2px #f2cf84,
+        0 0 0 6px #463216,
+        0 0 0 12px #1c1308,
+        0 0 60px rgba(154, 128, 240, 0.22),
+        inset 0 0 65px rgba(0, 0, 0, 0.88),
+        inset 0 0 26px rgba(186, 168, 255, 0.2);
+      animation: spyglassSway 7s ease-in-out infinite;
+    }
+
+    @keyframes spyglassSway {
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg) scale(1); }
+      18% { transform: translate(8px, -6px) rotate(0.95deg) scale(1.012); }
+      38% { transform: translate(-7px, 5px) rotate(-0.85deg) scale(1.018); }
+      58% { transform: translate(9px, 7px) rotate(1.1deg) scale(1.008); }
+      78% { transform: translate(-10px, -5px) rotate(-1.05deg) scale(1.015); }
+    }
+
+    .spyglass-milkyway {
+      position: absolute;
+      inset: -25%;
+      background:
+        radial-gradient(ellipse 65% 22% at 50% 50%, rgba(226, 212, 255, 0.16) 0%, rgba(132, 152, 232, 0.1) 42%, transparent 74%),
+        radial-gradient(ellipse 48% 12% at 46% 52%, rgba(255, 244, 224, 0.12) 0%, transparent 70%);
+      transform: rotate(-32deg);
+      pointer-events: none;
+      filter: blur(8px);
+    }
+
+    .spyglass-stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.8px 1.8px at 14% 22%, #fff8e8, transparent),
+        radial-gradient(1.2px 1.2px at 26% 16%, #dbe8ff, transparent),
+        radial-gradient(2.2px 2.2px at 39% 13%, #f0dcff, transparent),
+        radial-gradient(1.3px 1.3px at 62% 17%, #ffffff, transparent),
+        radial-gradient(2px 2px at 78% 26%, #ffe8be, transparent),
+        radial-gradient(1.2px 1.2px at 12% 54%, #dbe8ff, transparent),
+        radial-gradient(1.8px 1.8px at 20% 74%, #f4e6ff, transparent),
+        radial-gradient(2.1px 2.1px at 80% 70%, #ffffff, transparent),
+        radial-gradient(1.3px 1.3px at 86% 48%, #ffe8be, transparent),
+        radial-gradient(1.6px 1.6px at 56% 85%, #dbe8ff, transparent),
+        radial-gradient(1.1px 1.1px at 36% 82%, #ffffff, transparent),
+        radial-gradient(1.8px 1.8px at 70% 84%, #ebd6ff, transparent),
+        radial-gradient(1px 1px at 48% 28%, rgba(255,255,255,0.85), transparent),
+        radial-gradient(1.4px 1.4px at 61% 66%, rgba(255,240,210,0.9), transparent),
+        radial-gradient(1.2px 1.2px at 30% 42%, rgba(220,234,255,0.8), transparent),
+        radial-gradient(1.1px 1.1px at 74% 38%, rgba(242,216,255,0.85), transparent);
+      animation: twinkleStars 3.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkleStars {
+      0% { opacity: 0.62; }
+      100% { opacity: 1; }
+    }
+
+    .shooting-star {
+      position: absolute;
+      width: 78px;
+      height: 1.8px;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(228,236,255,0.85) 70%, #fff8dc 100%);
+      border-radius: 999px;
+      opacity: 0;
+      transform: rotate(-34deg);
+      pointer-events: none;
+      filter: drop-shadow(0 0 4px rgba(255, 244, 214, 0.85));
+    }
+
+    .shooting-star.s1 {
+      top: 22%;
+      left: 16%;
+      animation: shootStar 6.5s ease-in-out infinite 1.2s;
+    }
+
+    .shooting-star.s2 {
+      top: 66%;
+      left: 44%;
+      width: 64px;
+      animation: shootStar 8.2s ease-in-out infinite 4.4s;
+    }
+
+    @keyframes shootStar {
+      0%, 76%, 100% {
+        opacity: 0;
+        transform: rotate(-34deg) translateX(0px);
+      }
+      80% {
+        opacity: 0.95;
+      }
+      90% {
+        opacity: 0;
+        transform: rotate(-34deg) translateX(130px);
+      }
+    }
+
+    .spyglass-astrolabe {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .spyglass-constellation {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .heart-constellation-svg {
+      position: absolute;
+      width: 78%;
+      height: 78%;
+      pointer-events: none;
+      opacity: 0.72;
+      filter: drop-shadow(0 0 6px rgba(226, 206, 255, 0.75));
+    }
+
+    .constellation-text {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+      font-family: 'Caveat', 'Cormorant Garamond', cursive;
+      font-size: clamp(2.15rem, 9.2vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: #fff9f0;
+      letter-spacing: 0.03em;
+      text-shadow:
+        0 0 8px rgba(255, 252, 240, 0.95),
+        0 0 20px rgba(235, 198, 255, 0.8),
+        0 0 38px rgba(154, 138, 255, 0.55);
+    }
+
+    .spyglass-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 26%, transparent 48%),
+        radial-gradient(circle at 50% 50%, transparent 56%, rgba(3, 4, 12, 0.68) 100%);
+      z-index: 4;
+    }
+
+    .spyglass-close {
+      position: relative;
+      z-index: 5;
+      margin-top: 26px;
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: 1px solid rgba(231, 192, 111, 0.52);
+      background: rgba(14, 10, 24, 0.62);
+      color: #fbf4e8;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .spyglass-close:hover {
+      background: rgba(231, 192, 111, 0.22);
+    }
+
+    .spyglass-close:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+  <!-- Audio local im-yours.mp3 -->
+  <audio id="bgMusic" src="im-yours.mp3" autoplay loop preload="auto"></audio>
+
+  <!-- Canvas interactivo de la orilla -->
+  <canvas id="scene"></canvas>
+
+  <!-- HUD superior (sin botón de catalejo arriba) -->
+  <div class="hud-bar">
+    <div class="hud-group">
+      <button id="tideBtn" type="button" class="hud-btn">Marea</button>
+      <button id="resetBtn" type="button" class="hud-btn">Reiniciar</button>
+    </div>
+    <div class="hud-group">
+      <button id="moodBtn" type="button" class="hud-btn">Noche</button>
+      <button id="soundBtn" type="button" aria-label="Pausar o reanudar música" class="hud-btn hud-icon">♪</button>
+      <a
+        href="https://youtu.be/w5XnATR3KfA?si=5SEvgrDJgPKoeWwI"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hud-btn hud-link"
+        aria-label="Escuchar canción en YouTube"
+      >YT</a>
+    </div>
+  </div>
+
+  <!-- Narración superior -->
+  <div id="caption">Traza algo en la arena</div>
+
+  <!-- Contador discreto de botellas -->
+  <div id="bottleBadge">Botellas: 0/3</div>
+
+  <!-- Modal de carta de botella (pergamino) -->
+  <div id="letterModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Mensaje en la botella">
+    <div class="parchment-wrap">
+      <div class="letter-card">
+        <div class="wax-seal">R</div>
+        <div id="letterMeta" class="letter-meta">Botella 1 de 3</div>
+        <div class="letter-divider"></div>
+        <p id="letterText"></p>
+        <button id="closeLetterBtn" type="button" class="paper-btn">Guardar y continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal del candado del cofre -->
+  <div id="lockModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Cerradura del cofre">
+    <div class="lock-card">
+      <div class="lock-emblem" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          <circle cx="12" cy="16" r="1"></circle>
+        </svg>
+      </div>
+      <h3>Cofre del Tesoro</h3>
+      <p>Ingresa la fecha para abrir el candado.</p>
+      <input
+        id="codeInput"
+        class="code-input"
+        type="text"
+        inputmode="numeric"
+        maxlength="5"
+        placeholder="DD/MM"
+        autocomplete="off"
+      />
+      <div id="codeError" class="code-error"></div>
+      <div class="lock-actions">
+        <button id="cancelLockBtn" type="button" class="hud-btn">Cancelar</button>
+        <button id="unlockBtn" type="button" class="hud-btn active">Abrir</button>
+      </div>
+      <button id="hintToggleBtn" type="button" class="hint-toggle-btn">Pista</button>
+      <div id="hintBox" class="hint-box">
+        <p>No busques una fecha cualquiera… Piensa en aquel día en que una página guardaba tantas cosas que quería decirte, y tú encontraste dos palabras para describir todo aquello. La fecha está en ese recuerdo💜 — Formato: DD/MM</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Álbum "Encontraste el tesoro del capitán Rodri garfio" -->
+  <div id="treasureModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Encontraste el tesoro del capitán Rodri garfio">
+    <div class="treasure-album">
+      <h2>Encontraste el tesoro del capitán Rodri garfio</h2>
+      <div class="polaroid-grid">
+        <div class="polaroid">
+          <div class="polaroid-frame">
+            <img src="fotos/foto1.jpg" alt="Recuerdo 1" onerror="window.tryNextPhotoSrc(this, 1)" />
+            <div class="photo-fallback" style="display:none;" aria-hidden="true">♡</div>
+          </div>
+        </div>
+        <div class="polaroid">
+          <div class="polaroid-frame">
+            <img src="fotos/foto2.jpg" alt="Recuerdo 2" onerror="window.tryNextPhotoSrc(this, 2)" />
+            <div class="photo-fallback" style="display:none;" aria-hidden="true">♡</div>
+          </div>
+        </div>
+        <div class="polaroid">
+          <div class="polaroid-frame">
+            <img src="fotos/foto3.jpg" alt="Recuerdo 3" onerror="window.tryNextPhotoSrc(this, 3)" />
+            <div class="photo-fallback" style="display:none;" aria-hidden="true">♡</div>
+          </div>
+        </div>
+        <div class="polaroid">
+          <div class="polaroid-frame">
+            <img src="fotos/foto4.jpg" alt="Recuerdo 4" onerror="window.tryNextPhotoSrc(this, 4)" />
+            <div class="photo-fallback" style="display:none;" aria-hidden="true">♡</div>
+          </div>
+        </div>
+        <div class="polaroid">
+          <div class="polaroid-frame">
+            <img src="fotos/foto5.jpg" alt="Recuerdo 5" onerror="window.tryNextPhotoSrc(this, 5)" />
+            <div class="photo-fallback" style="display:none;" aria-hidden="true">♡</div>
+          </div>
+        </div>
+        <div class="polaroid">
+          <div class="polaroid-frame">
+            <img src="fotos/foto6.jpg" alt="Recuerdo 6" onerror="window.tryNextPhotoSrc(this, 6)" />
+            <div class="photo-fallback" style="display:none;" aria-hidden="true">♡</div>
+          </div>
+        </div>
+      </div>
+      <p class="album-note">Aunque en realidad, el tesoro no solo está en estas fotos… sino en todo lo que nos falta por vivir juntos.</p>
+      <button id="closeTreasureBtn" type="button" class="paper-btn">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- Overlay de Catalejo Pirata / Telescopio Celestial (se abre tocando el cúmulo de estrellas en Noche) -->
+  <div id="spyglassModal" class="spyglass-overlay" role="dialog" aria-modal="true" aria-label="Vista celestial del catalejo">
+    <div class="spyglass-stage">
+      <div class="spyglass-lens">
+        <div class="spyglass-milkyway"></div>
+        <div class="spyglass-stars"></div>
+        <div class="shooting-star s1"></div>
+        <div class="shooting-star s2"></div>
+
+        <svg class="spyglass-astrolabe" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="150" cy="150" r="134" stroke="rgba(231,192,111,0.42)" stroke-width="0.9" stroke-dasharray="2 6" />
+          <circle cx="150" cy="150" r="122" stroke="rgba(219,232,255,0.18)" stroke-width="0.7" />
+          <line x1="150" y1="6" x2="150" y2="26" stroke="rgba(231,192,111,0.65)" stroke-width="1" />
+          <line x1="150" y1="274" x2="150" y2="294" stroke="rgba(231,192,111,0.65)" stroke-width="1" />
+          <line x1="6" y1="150" x2="26" y2="150" stroke="rgba(231,192,111,0.65)" stroke-width="1" />
+          <line x1="274" y1="150" x2="294" y2="150" stroke="rgba(231,192,111,0.65)" stroke-width="1" />
+        </svg>
+
+        <div class="spyglass-constellation">
+          <svg class="heart-constellation-svg" viewBox="0 0 260 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M130 202 L58 134 L42 84 L78 46 L114 58 L130 82 L146 58 L182 46 L218 84 L202 134 Z"
+              stroke="rgba(226, 214, 255, 0.44)" stroke-width="1" stroke-dasharray="3 3" />
+            <circle cx="130" cy="202" r="2.8" fill="#ffeec4" />
+            <circle cx="58" cy="134" r="2.4" fill="#dbe8ff" />
+            <circle cx="42" cy="84" r="2.2" fill="#fff" />
+            <circle cx="78" cy="46" r="2.9" fill="#ffe8be" />
+            <circle cx="114" cy="58" r="2.0" fill="#e6d4ff" />
+            <circle cx="130" cy="82" r="2.6" fill="#fff" />
+            <circle cx="146" cy="58" r="2.0" fill="#e6d4ff" />
+            <circle cx="182" cy="46" r="2.9" fill="#ffe8be" />
+            <circle cx="218" cy="84" r="2.2" fill="#fff" />
+            <circle cx="202" cy="134" r="2.4" fill="#dbe8ff" />
+          </svg>
+          <p class="constellation-text">Te Quiero<br />Ratoncita</p>
+        </div>
+
+        <div class="spyglass-sheen"></div>
+      </div>
+    </div>
+    <button id="closeSpyglassBtn" type="button" class="spyglass-close">Bajar catalejo</button>
+  </div>
+
+  <script>
+    /* Fallback automático en cascada para fotos (.jpg, .png, .jpeg en fotos/ o raíz) */
+    window.tryNextPhotoSrc = function(img, n) {
+      const candidates = [
+        `fotos/foto${n}.png`,
+        `fotos/foto${n}.jpeg`,
+        `foto${n}.jpg`,
+        `foto${n}.png`,
+        `foto${n}.jpeg`
+      ];
+      const step = parseInt(img.dataset.step || '0', 10);
+      if (step < candidates.length) {
+        img.dataset.step = String(step + 1);
+        img.src = candidates[step];
+      } else {
+        img.style.display = 'none';
+        if (img.nextElementSibling) {
+          img.nextElementSibling.style.display = 'flex';
+        }
+      }
+    };
+
+    (() => {
+      try {
+        const CHEST_CODE = '2311';
+        const STORAGE_KEY = 'para_nayu_orilla_rodrigo_v3';
+
+        const BOTTLES_DATA = [
+          'antes anteees que digas algo jajaj ya se que no tenemos mar no?? pero bueno digamos que si o imaginemos que no importa, solo queria decirte que <strong class="highlight-phrase">te quiero</strong>',
+          'en serio <strong class="highlight-phrase">me encantas</strong> un montón, no hace falta exagerar nada. me hace demasiado feliz compartir contigo y tenerte cerca',
+          '<strong class="highlight-phrase">eres muy importante para mí</strong> y quiero seguir sumando momentos contigo, poniendo siempre todo de mi parte para que esto funcione cada día mejor'
+        ];
+
+        const MOODS = {
+          sunset: {
+            themeColor: '#0b0816',
+            sky: ['#141029', '#2d1e48', '#754166', '#d67e6d', '#f5bd83'],
+            sea: ['#2d274d', '#2d4d6d', '#497d94', '#82b2bd'],
+            sand: ['#6f5253', '#8c695d', '#b0886d', '#c69d7e', '#a47d63'],
+            starAlpha: 0.35,
+            isNight: false,
+            sunColor: ['#fff9ea', '#ffd894', '#f29e68'],
+            haloColor: ['rgba(255,248,228,0.92)', 'rgba(255,212,138,0.52)', 'rgba(235,140,120,0.18)'],
+            cloudDark: 'rgba(54,34,68,',
+            cloudMid: 'rgba(176,108,122,',
+            cloudLit: 'rgba(255,208,148,',
+            glint: 'rgba(255,220,148,'
+          },
+          night: {
+            themeColor: '#050712',
+            sky: ['#050712', '#0b1229', '#142142', '#1f335c', '#2d4772'],
+            sea: ['#091024', '#10203d', '#193558', '#29537a'],
+            sand: ['#2a2634', '#383242', '#4a4250', '#5a4f5b', '#413844'],
+            starAlpha: 1.0,
+            isNight: true,
+            sunColor: ['#f8fbff', '#dbe8ff', '#9db8e6'],
+            haloColor: ['rgba(240,248,255,0.9)', 'rgba(182,210,255,0.38)', 'rgba(120,152,220,0.12)'],
+            cloudDark: 'rgba(10,14,28,',
+            cloudMid: 'rgba(26,40,70,',
+            cloudLit: 'rgba(130,162,208,',
+            glint: 'rgba(206,226,255,'
+          }
+        };
+
+        function drawRoundRect(c, x, y, w, h, r) {
+          const radius = Math.max(0, Math.min(r, w * 0.5, h * 0.5));
+          c.beginPath();
+          if (typeof c.roundRect === 'function') {
+            c.roundRect(x, y, w, h, radius);
+          } else {
+            c.moveTo(x + radius, y);
+            c.lineTo(x + w - radius, y);
+            c.quadraticCurveTo(x + w, y, x + w, y + radius);
+            c.lineTo(x + w, y + h - radius);
+            c.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+            c.lineTo(x + radius, y + h);
+            c.quadraticCurveTo(x, y + h, x, y + h - radius);
+            c.lineTo(x, y + radius);
+            c.quadraticCurveTo(x, y, x + radius, y);
+            c.closePath();
+          }
+        }
+
+        const canvas = document.getElementById('scene');
+        const ctx = canvas.getContext('2d');
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        const caption = document.getElementById('caption');
+        const bottleBadge = document.getElementById('bottleBadge');
+        const tideBtn = document.getElementById('tideBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const moodBtn = document.getElementById('moodBtn');
+        const soundBtn = document.getElementById('soundBtn');
+        const bgMusic = document.getElementById('bgMusic');
+
+        const letterModal = document.getElementById('letterModal');
+        const letterMeta = document.getElementById('letterMeta');
+        const letterText = document.getElementById('letterText');
+        const closeLetterBtn = document.getElementById('closeLetterBtn');
+
+        const lockModal = document.getElementById('lockModal');
+        const codeInput = document.getElementById('codeInput');
+        const codeError = document.getElementById('codeError');
+        const cancelLockBtn = document.getElementById('cancelLockBtn');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const hintToggleBtn = document.getElementById('hintToggleBtn');
+        const hintBox = document.getElementById('hintBox');
+
+        const treasureModal = document.getElementById('treasureModal');
+        const closeTreasureBtn = document.getElementById('closeTreasureBtn');
+
+        const spyglassModal = document.getElementById('spyglassModal');
+        const closeSpyglassBtn = document.getElementById('closeSpyglassBtn');
+
+        const sandLayer = document.createElement('canvas');
+        const sandCtx = sandLayer.getContext('2d');
+        const strokeLayer = document.createElement('canvas');
+        const strokeCtx = strokeLayer.getContext('2d');
+        const textCarveLayer = document.createElement('canvas');
+        const textCarveCtx = textCarveLayer.getContext('2d');
+        const heartCarveLayer = document.createElement('canvas');
+        const heartCarveCtx = heartCarveLayer.getContext('2d');
+
+        let currentMood = 'sunset';
+        let W = Math.max(1, window.innerWidth || 360);
+        let H = Math.max(1, window.innerHeight || 640);
+        let dpr = 1;
+        let horizon = H * 0.36;
+        let sandTop = Math.floor(horizon + (H - horizon) * 0.2);
+        let tideMaxY = H * 0.72;
+
+        let drawing = false;
+        let lastPt = null;
+        let hasStrokes = false;
+        let strokeTimer = null;
+
+        let modalOpenedAt = 0;
+        let canvasTapCooldown = 0;
+
+        const protectZone = { cx: 0, cy: 0, rx: 140, ry: 90 };
+
+        let phase = 0;
+        let carveProgress = 0;
+        let heartProgress = 0;
+        let wetReachY = 0;
+        let wetAlpha = 0.2;
+
+        let discoveredCount = 0;
+        let activeBottleIndex = -1;
+
+        const bottle = {
+          visible: false,
+          inWave: false,
+          deposited: false,
+          x: 0,
+          y: 0,
+          rot: -0.28,
+          r: 72,
+          foamAlpha: 0
+        };
+
+        const chest = { x: 0, y: 0, r: 74, opened: false, glowBoost: 0 };
+        const secretStar = { x: 0, y: 0, r: 44 };
+        const tide = {
+          active: false,
+          p: 0,
+          duration: 5.0,
+          peakHandled: false,
+          mode: 'erase',
+          onDone: null
+        };
+
+        const stars = [];
+        const clouds = [];
+        const birds = [];
+        const props = [];
+        const thrownGrains = [];
+        const bubbles = [];
+        const sparkles = [];
+
+        function applyMoodUI() {
+          const isNight = currentMood === 'night';
+          moodBtn.textContent = isNight ? 'Atardecer' : 'Noche';
+          moodBtn.classList.toggle('active', isNight);
+          if (!isNight && spyglassModal && spyglassModal.classList.contains('open')) {
+            spyglassModal.classList.remove('open');
+          }
+          if (themeMeta) {
+            themeMeta.setAttribute('content', MOODS[currentMood].themeColor);
+          }
+          buildSand();
+        }
+
+        function toggleMood(e) {
+          if (e) e.stopPropagation();
+          currentMood = currentMood === 'sunset' ? 'night' : 'sunset';
+          applyMoodUI();
+          saveProgress();
+        }
+        moodBtn.addEventListener('click', toggleMood);
+
+        function saveProgress() {
+          try {
+            let strokeData = '';
+            if (hasStrokes && W > 0 && H > 0) {
+              strokeData = strokeLayer.toDataURL('image/png');
+            }
+            const payload = {
+              phase,
+              carveProgress,
+              heartProgress,
+              wetReachY,
+              wetAlpha,
+              discoveredCount,
+              activeBottleIndex,
+              currentMood,
+              captionText: caption.textContent || 'Traza algo en la arena',
+              chestOpened: chest.opened,
+              bottle: {
+                visible: bottle.visible,
+                inWave: bottle.inWave,
+                deposited: bottle.deposited,
+                xRatio: W > 0 ? bottle.x / W : 0.5,
+                yRatio: H > 0 ? bottle.y / H : 0.5,
+                rot: bottle.rot,
+                foamAlpha: bottle.foamAlpha
+              },
+              strokeData
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch (_) {}
+        }
+
+        function loadProgress() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return false;
+            const data = JSON.parse(raw);
+            if (!data || typeof data !== 'object') return false;
+
+            if (data.currentMood === 'night' || data.currentMood === 'sunset') {
+              currentMood = data.currentMood;
+              applyMoodUI();
+            }
+
+            phase = typeof data.phase === 'number' ? data.phase : 0;
+            carveProgress = typeof data.carveProgress === 'number' ? data.carveProgress : 0;
+            heartProgress = typeof data.heartProgress === 'number' ? data.heartProgress : 0;
+            wetReachY = typeof data.wetReachY === 'number' ? data.wetReachY : 0;
+            wetAlpha = typeof data.wetAlpha === 'number' ? data.wetAlpha : 0.2;
+            discoveredCount = typeof data.discoveredCount === 'number' ? data.discoveredCount : 0;
+            activeBottleIndex = typeof data.activeBottleIndex === 'number' ? data.activeBottleIndex : -1;
+            chest.opened = Boolean(data.chestOpened);
+
+            if (data.bottle && typeof data.bottle === 'object') {
+              bottle.visible = Boolean(data.bottle.visible);
+              bottle.inWave = Boolean(data.bottle.inWave);
+              bottle.deposited = Boolean(data.bottle.deposited);
+              bottle.x = (typeof data.bottle.xRatio === 'number' ? data.bottle.xRatio : 0.5) * W;
+              bottle.y = (typeof data.bottle.yRatio === 'number' ? data.bottle.yRatio : 0.5) * H;
+              bottle.rot = typeof data.bottle.rot === 'number' ? data.bottle.rot : -0.28;
+              bottle.foamAlpha = typeof data.bottle.foamAlpha === 'number' ? data.bottle.foamAlpha : 0;
+            }
+
+            if (typeof data.captionText === 'string' && data.captionText.trim()) {
+              caption.textContent = data.captionText;
+              caption.classList.add('show');
+            }
+
+            if (phase >= 5) updateBadge();
+
+            if (typeof data.strokeData === 'string' && data.strokeData.startsWith('data:image/png')) {
+              const img = new Image();
+              img.onload = () => {
+                strokeCtx.clearRect(0, 0, W, H);
+                strokeCtx.drawImage(img, 0, 0, W, H);
+                hasStrokes = true;
+              };
+              img.src = data.strokeData;
+            }
+            return true;
+          } catch (_) {
+            return false;
+          }
+        }
+
+        function clearSavedProgress() {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (_) {}
+        }
+
+        let musicPausedByUser = false;
+
+        function updateSoundBtn() {
+          const playing = bgMusic && !bgMusic.paused;
+          soundBtn.classList.toggle('active', playing);
+          soundBtn.textContent = playing ? '♪' : '❚❚';
+        }
+
+        function tryAutoPlayMusic() {
+          if (!bgMusic || musicPausedByUser) return;
+          try {
+            const p = bgMusic.play();
+            if (p && typeof p.then === 'function') {
+              p.then(updateSoundBtn).catch(() => updateSoundBtn());
+            } else {
+              updateSoundBtn();
+            }
+          } catch (_) {
+            updateSoundBtn();
+          }
+        }
+
+        soundBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (!bgMusic) return;
+          if (bgMusic.paused) {
+            musicPausedByUser = false;
+            bgMusic.play().then(updateSoundBtn).catch(updateSoundBtn);
+          } else {
+            musicPausedByUser = true;
+            bgMusic.pause();
+            updateSoundBtn();
+          }
+        });
+
+        window.addEventListener('pointerdown', () => {
+          if (bgMusic && bgMusic.paused && !musicPausedByUser) {
+            tryAutoPlayMusic();
+          }
+        }, { once: true });
+
+        function setCaption(text) {
+          caption.classList.remove('show');
+          setTimeout(() => {
+            caption.textContent = text;
+            caption.classList.add('show');
+          }, 160);
+        }
+
+        function updateBadge() {
+          bottleBadge.textContent = `Botellas: ${discoveredCount}/${BOTTLES_DATA.length}`;
+          if (phase >= 5) bottleBadge.classList.add('show');
+        }
+
+        function buildAtmosphere() {
+          stars.length = 0;
+          for (let i = 0; i < 90; i++) {
+            stars.push({
+              x: Math.random() * W,
+              y: Math.random() * (horizon * 0.72),
+              r: 0.5 + Math.random() * 1.3,
+              a: 0.25 + Math.random() * 0.7,
+              speed: 0.6 + Math.random() * 1.9,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+
+          clouds.length = 0;
+          for (let i = 0; i < 6; i++) {
+            clouds.push({
+              x: (i / 6) * W * 1.25 - W * 0.12,
+              y: horizon * (0.2 + (i % 3) * 0.15 + Math.random() * 0.08),
+              w: 180 + Math.random() * 220,
+              h: 24 + Math.random() * 26,
+              vx: 0.04 + Math.random() * 0.08,
+              alpha: 0.34 + Math.random() * 0.24
+            });
+          }
+
+          birds.length = 0;
+          for (let i = 0; i < 5; i++) {
+            const depth = 0.5 + Math.random() * 0.6;
+            birds.push({
+              x: Math.random() * W,
+              y: horizon * (0.2 + Math.random() * 0.34),
+              vx: (0.16 + Math.random() * 0.18) * depth,
+              scale: depth,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        function buildSand() {
+          const m = MOODS[currentMood];
+          sandTop = Math.floor(horizon + (H - horizon) * 0.2);
+          tideMaxY = H * 0.72;
+          const sh = Math.max(1, H - sandTop + 6);
+          sandLayer.width = Math.max(1, W);
+          sandLayer.height = sh;
+
+          const g = sandCtx.createLinearGradient(0, 0, 0, sh);
+          g.addColorStop(0, m.sand[0]);
+          g.addColorStop(0.22, m.sand[1]);
+          g.addColorStop(0.5, m.sand[2]);
+          g.addColorStop(0.78, m.sand[3]);
+          g.addColorStop(1, m.sand[4]);
+          sandCtx.fillStyle = g;
+          sandCtx.fillRect(0, 0, W, sh);
+
+          const glow = sandCtx.createRadialGradient(W * 0.5, -24, 18, W * 0.5, sh * 0.22, Math.max(W, sh) * 0.8);
+          glow.addColorStop(0, m.isNight ? 'rgba(182,210,255,0.2)' : 'rgba(255,212,138,0.3)');
+          glow.addColorStop(0.5, m.isNight ? 'rgba(90,118,170,0.06)' : 'rgba(218,156,138,0.1)');
+          glow.addColorStop(1, 'rgba(8,5,16,0.32)');
+          sandCtx.fillStyle = glow;
+          sandCtx.fillRect(0, 0, W, sh);
+
+          sandCtx.save();
+          for (let y = 18; y < sh; y += 18 + Math.random() * 10) {
+            sandCtx.beginPath();
+            for (let x = 0; x <= W; x += 24) {
+              const ry = y + Math.sin(x * 0.011 + y * 0.07) * 3.2;
+              if (x === 0) sandCtx.moveTo(x, ry); else sandCtx.lineTo(x, ry);
+            }
+            sandCtx.strokeStyle = 'rgba(24,12,20,0.075)';
+            sandCtx.lineWidth = 3.2;
+            sandCtx.stroke();
+
+            sandCtx.beginPath();
+            for (let x = 0; x <= W; x += 24) {
+              const ry = y + 2 + Math.sin(x * 0.011 + y * 0.07) * 3.2;
+              if (x === 0) sandCtx.moveTo(x, ry); else sandCtx.lineTo(x, ry);
+            }
+            sandCtx.strokeStyle = 'rgba(255,238,208,0.065)';
+            sandCtx.lineWidth = 1.4;
+            sandCtx.stroke();
+          }
+          sandCtx.restore();
+
+          const grains = Math.min(28000, Math.floor((W * sh) / 12));
+          for (let i = 0; i < grains; i++) {
+            const x = Math.random() * W;
+            const y = Math.random() * sh;
+            const r = Math.random();
+            sandCtx.fillStyle = r > 0.56
+              ? `rgba(255,240,214,${0.05 + Math.random() * 0.13})`
+              : r > 0.2
+                ? `rgba(38,20,28,${0.05 + Math.random() * 0.16})`
+                : `rgba(198,146,108,${0.06 + Math.random() * 0.11})`;
+            const sz = Math.random() > 0.88 ? 2 : 1.3;
+            sandCtx.fillRect(x, y, sz, sz);
+          }
+        }
+
+        function buildCarveLayers() {
+          textCarveLayer.width = Math.max(1, W);
+          textCarveLayer.height = Math.max(1, H);
+          heartCarveLayer.width = Math.max(1, W);
+          heartCarveLayer.height = Math.max(1, H);
+
+          const cx = W * 0.5;
+          const baseShoreRef = horizon + (H - horizon) * 0.24 + 10;
+          const sx = Math.max(8.8, Math.min(13.8, W * 0.024));
+          const sy = Math.max(5.8, Math.min(9.0, W * 0.016));
+          const fontSize = Math.max(30, Math.min(54, W * 0.088));
+
+          const heartTopOffset = 13 * sy + 26;
+          const cy = Math.min(H * 0.77, Math.max(H * 0.67, baseShoreRef + heartTopOffset));
+
+          protectZone.cx = cx;
+          protectZone.cy = cy + 2;
+          protectZone.rx = 16.5 * sx + 12;
+          protectZone.ry = 14.5 * sy + 16;
+
+          textCarveCtx.clearRect(0, 0, W, H);
+          textCarveCtx.save();
+          textCarveCtx.font = `700 ${fontSize}px "Caveat", "Cormorant Garamond", cursive`;
+          textCarveCtx.textAlign = 'center';
+          textCarveCtx.textBaseline = 'middle';
+
+          textCarveCtx.fillStyle = 'rgba(255, 240, 214, 0.78)';
+          textCarveCtx.fillText('Te quiero mucho', cx - 1.5, cy - 1.5);
+
+          textCarveCtx.fillStyle = 'rgba(20, 8, 12, 0.88)';
+          textCarveCtx.fillText('Te quiero mucho', cx + 1.8, cy + 2.0);
+
+          textCarveCtx.fillStyle = 'rgba(50, 22, 20, 0.9)';
+          textCarveCtx.fillText('Te quiero mucho', cx, cy);
+          textCarveCtx.restore();
+
+          heartCarveCtx.clearRect(0, 0, W, H);
+          heartCarveCtx.save();
+
+          const traceHeartPath = (c, ox, oy) => {
+            c.beginPath();
+            for (let i = 0; i <= 180; i++) {
+              const a = (i / 180) * Math.PI * 2;
+              const wobble = Math.sin(a * 7) * 1.1;
+              const hx = 16 * Math.pow(Math.sin(a), 3) * sx + wobble;
+              const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * sy + wobble * 0.6;
+              if (i === 0) c.moveTo(cx + hx + ox, cy + hy + 4 + oy);
+              else c.lineTo(cx + hx + ox, cy + hy + 4 + oy);
+            }
+            c.closePath();
+          };
+
+          heartCarveCtx.lineCap = 'round';
+          heartCarveCtx.lineJoin = 'round';
+
+          traceHeartPath(heartCarveCtx, -1.8, -1.8);
+          heartCarveCtx.strokeStyle = 'rgba(255, 240, 214, 0.72)';
+          heartCarveCtx.lineWidth = 5.0;
+          heartCarveCtx.stroke();
+
+          traceHeartPath(heartCarveCtx, 2.0, 2.2);
+          heartCarveCtx.strokeStyle = 'rgba(20, 8, 12, 0.86)';
+          heartCarveCtx.lineWidth = 6.8;
+          heartCarveCtx.stroke();
+
+          traceHeartPath(heartCarveCtx, 0, 0);
+          heartCarveCtx.strokeStyle = 'rgba(54, 24, 22, 0.86)';
+          heartCarveCtx.lineWidth = 4.6;
+          heartCarveCtx.stroke();
+          heartCarveCtx.restore();
+        }
+
+        function isInsideProtectedZone(pt) {
+          if (phase < 2 || !pt) return false;
+          const dx = (pt.x - protectZone.cx) / protectZone.rx;
+          const dy = (pt.y - protectZone.cy) / protectZone.ry;
+          return (dx * dx + dy * dy) <= 1.0;
+        }
+
+        function buildProps() {
+          props.length = 0;
+          const dryY = H * 0.87;
+          const defs = [
+            { x: 0.13, y: dryY + 12, kind: 'shell', rot: -0.3, scale: 1.0 },
+            { x: 0.24, y: dryY + 26, kind: 'star', rot: 0.4, scale: 0.96 },
+            { x: 0.66, y: dryY + 22, kind: 'shell', rot: 0.24, scale: 0.92 }
+          ];
+          defs.forEach((d) => {
+            props.push({
+              x: d.x * W,
+              y: Math.min(H - 42, d.y),
+              kind: d.kind,
+              rot: d.rot,
+              scale: d.scale,
+              pulse: 0
+            });
+          });
+
+          chest.x = Math.min(W - 72, W * 0.86);
+          chest.y = Math.min(H - 64, H * 0.86);
+          secretStar.x = W * 0.26;
+          secretStar.y = horizon * 0.36;
+        }
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = Math.max(1, window.innerWidth || 360);
+          H = Math.max(1, window.innerHeight || 640);
+          horizon = H * 0.36;
+          canvas.width = Math.floor(W * dpr);
+          canvas.height = Math.floor(H * dpr);
+          canvas.style.width = `${W}px`;
+          canvas.style.height = `${H}px`;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          strokeLayer.width = W;
+          strokeLayer.height = H;
+          buildAtmosphere();
+          buildSand();
+          buildCarveLayers();
+          buildProps();
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        if (!loadProgress()) {
+          setTimeout(() => setCaption('Traza algo en la arena'), 220);
+        }
+
+        function spawnSparkles(x, y, n = 12, color = '#e7c06f') {
+          for (let i = 0; i < n; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = 0.5 + Math.random() * 1.9;
+            sparkles.push({
+              x, y,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp - 0.6,
+              r: 1.2 + Math.random() * 1.8,
+              life: 1,
+              color
+            });
+          }
+        }
+
+        function excavate(a, b) {
+          if (isInsideProtectedZone(a) || isInsideProtectedZone(b)) return;
+
+          strokeCtx.save();
+          strokeCtx.lineCap = 'round';
+          strokeCtx.lineJoin = 'round';
+
+          strokeCtx.strokeStyle = 'rgba(255, 226, 180, 0.44)';
+          strokeCtx.lineWidth = 4.5;
+          strokeCtx.beginPath();
+          strokeCtx.moveTo(a.x - 1.8, a.y - 1.8);
+          strokeCtx.lineTo(b.x - 1.8, b.y - 1.8);
+          strokeCtx.stroke();
+
+          strokeCtx.strokeStyle = 'rgba(26, 12, 18, 0.68)';
+          strokeCtx.lineWidth = 8;
+          strokeCtx.beginPath();
+          strokeCtx.moveTo(a.x + 1.4, a.y + 1.6);
+          strokeCtx.lineTo(b.x + 1.4, b.y + 1.6);
+          strokeCtx.stroke();
+
+          strokeCtx.strokeStyle = 'rgba(56, 30, 28, 0.55)';
+          strokeCtx.lineWidth = 6.5;
+          strokeCtx.beginPath();
+          strokeCtx.moveTo(a.x, a.y);
+          strokeCtx.lineTo(b.x, b.y);
+          strokeCtx.stroke();
+          strokeCtx.restore();
+
+          for (let i = 0; i < 6; i++) {
+            thrownGrains.push({
+              x: b.x + (Math.random() - 0.5) * 10,
+              y: b.y + (Math.random() - 0.5) * 6,
+              vx: (Math.random() - 0.5) * 3.4,
+              vy: -1.1 - Math.random() * 2.0,
+              life: 1,
+              r: 1 + Math.random() * 1.6
+            });
+          }
+        }
+
+        function triggerTide(mode, onDone) {
+          if (tide.active) return;
+          tide.active = true;
+          tide.p = 0;
+          tide.peakHandled = false;
+          tide.mode = mode;
+          tide.onDone = onDone || null;
+        }
+
+        function startTeQuieroPhase() {
+          phase = 2;
+          setCaption('Lo que siento por ti no lo borra ni el mar');
+          saveProgress();
+          const t0 = performance.now();
+          function animCarve(now) {
+            carveProgress = Math.min(1, (now - t0) / 2200);
+            if (carveProgress < 1) {
+              requestAnimationFrame(animCarve);
+            } else {
+              saveProgress();
+              setTimeout(() => {
+                phase = 3;
+                saveProgress();
+                triggerTide('protect', () => startHeartPhase());
+              }, 800);
+            }
+          }
+          requestAnimationFrame(animCarve);
+        }
+
+        function startHeartPhase() {
+          phase = 4;
+          saveProgress();
+          const h0 = performance.now();
+          function animHeart(now) {
+            heartProgress = Math.min(1, (now - h0) / 1900);
+            if (heartProgress < 1) {
+              requestAnimationFrame(animHeart);
+            } else {
+              phase = 5;
+              updateBadge();
+              saveProgress();
+              setTimeout(() => sendNextBottle(), 600);
+            }
+          }
+          requestAnimationFrame(animHeart);
+        }
+
+        function sendNextBottle() {
+          if (activeBottleIndex >= BOTTLES_DATA.length - 1) {
+            setCaption('El mar ya te entregó todos los mensajes.');
+            saveProgress();
+            return;
+          }
+          activeBottleIndex++;
+          bottle.visible = true;
+          bottle.inWave = true;
+          bottle.deposited = false;
+          bottle.x = W * 0.5;
+          bottle.y = horizon + (H - horizon) * 0.24;
+          bottle.foamAlpha = 0.85;
+          setCaption('La marea te trajo algo…');
+          saveProgress();
+          triggerTide('bottle');
+        }
+
+        function openBottleLetter() {
+          const text = BOTTLES_DATA[activeBottleIndex];
+          if (!text) return;
+          modalOpenedAt = performance.now();
+          letterMeta.textContent = `Botella ${activeBottleIndex + 1} de ${BOTTLES_DATA.length}`;
+          letterText.innerHTML = text;
+          letterModal.classList.add('open');
+        }
+
+        function closeLetterModal(e) {
+          if (e) e.stopPropagation();
+          if (!letterModal.classList.contains('open')) return;
+          if (performance.now() - modalOpenedAt < 600) return;
+
+          letterModal.classList.remove('open');
+          canvasTapCooldown = performance.now() + 450;
+
+          if (discoveredCount < activeBottleIndex + 1) {
+            discoveredCount = activeBottleIndex + 1;
+            updateBadge();
+          }
+          saveProgress();
+
+          if (activeBottleIndex < BOTTLES_DATA.length - 1) {
+            setTimeout(() => sendNextBottle(), 600);
+          } else {
+            setCaption('Gracias por abrir cada mensaje, Nayu.');
+            saveProgress();
+          }
+        }
+
+        closeLetterBtn.addEventListener('click', closeLetterModal);
+        letterModal.addEventListener('click', (e) => {
+          if (e.target === letterModal && performance.now() - modalOpenedAt >= 600) {
+            closeLetterModal(e);
+          }
+        });
+
+        codeInput.addEventListener('input', () => {
+          codeInput.value = codeInput.value.replace(/[^\d/]/g, '').slice(0, 5);
+        });
+
+        hintToggleBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          hintBox.classList.toggle('open');
+        });
+
+        function openChestLock() {
+          modalOpenedAt = performance.now();
+          if (chest.opened) {
+            treasureModal.classList.add('open');
+            return;
+          }
+          codeInput.value = '';
+          codeError.textContent = '';
+          hintBox.classList.remove('open');
+          codeInput.blur();
+          lockModal.classList.add('open');
+        }
+
+        function closeLockModal() {
+          codeInput.blur();
+          lockModal.classList.remove('open');
+          canvasTapCooldown = performance.now() + 450;
+        }
+
+        function tryUnlockChest() {
+          const val = codeInput.value.replace(/\D/g, '');
+          if (val === CHEST_CODE) {
+            codeInput.blur();
+            lockModal.classList.remove('open');
+            chest.opened = true;
+            chest.glowBoost = 1.6;
+            saveProgress();
+            spawnSparkles(chest.x, chest.y - 16, 32, '#f5d27a');
+            modalOpenedAt = performance.now();
+            setTimeout(() => treasureModal.classList.add('open'), 320);
+          } else {
+            codeError.textContent = 'Fecha incorrecta. Revisa la pista.';
+          }
+        }
+
+        unlockBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          tryUnlockChest();
+        });
+        codeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') tryUnlockChest();
+        });
+        cancelLockBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeLockModal();
+        });
+        lockModal.addEventListener('click', (e) => {
+          if (e.target === lockModal && performance.now() - modalOpenedAt >= 600) {
+            closeLockModal();
+          }
+        });
+        closeTreasureBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          codeInput.blur();
+          treasureModal.classList.remove('open');
+          canvasTapCooldown = performance.now() + 450;
+        });
+        treasureModal.addEventListener('click', (e) => {
+          if (e.target === treasureModal && performance.now() - modalOpenedAt >= 600) {
+            codeInput.blur();
+            treasureModal.classList.remove('open');
+            canvasTapCooldown = performance.now() + 450;
+          }
+        });
+
+        function openSpyglass() {
+          if (currentMood !== 'night') return;
+          modalOpenedAt = performance.now();
+          spawnSparkles(secretStar.x, secretStar.y, 18, '#ffeec4');
+          spyglassModal.classList.add('open');
+        }
+
+        function closeSpyglass(e) {
+          if (e) e.stopPropagation();
+          if (!spyglassModal.classList.contains('open')) return;
+          if (performance.now() - modalOpenedAt < 600) return;
+          spyglassModal.classList.remove('open');
+          canvasTapCooldown = performance.now() + 450;
+        }
+
+        if (closeSpyglassBtn) closeSpyglassBtn.addEventListener('click', closeSpyglass);
+        if (spyglassModal) {
+          spyglassModal.addEventListener('click', (e) => {
+            if (e.target === spyglassModal && performance.now() - modalOpenedAt >= 600) {
+              closeSpyglass(e);
+            }
+          });
+        }
+
+        function resetAll() {
+          clearTimeout(strokeTimer);
+          clearSavedProgress();
+          codeInput.blur();
+          strokeCtx.clearRect(0, 0, W, H);
+          hasStrokes = false;
+          drawing = false;
+          lastPt = null;
+          phase = 0;
+          carveProgress = 0;
+          heartProgress = 0;
+          wetReachY = 0;
+          wetAlpha = 0.2;
+          discoveredCount = 0;
+          activeBottleIndex = -1;
+          chest.opened = false;
+          bottle.visible = false;
+          bottle.inWave = false;
+          bottle.deposited = false;
+          bottle.foamAlpha = 0;
+          tide.active = false;
+          tide.p = 0;
+          bottleBadge.classList.remove('show');
+          letterModal.classList.remove('open');
+          lockModal.classList.remove('open');
+          treasureModal.classList.remove('open');
+          if (spyglassModal) spyglassModal.classList.remove('open');
+          setCaption('Traza algo en la arena');
+        }
+        resetBtn.addEventListener('click', resetAll);
+
+        function getPoint(e) {
+          const r = canvas.getBoundingClientRect();
+          const cx = e.touches && e.touches[0] ? e.touches[0].clientX : e.clientX;
+          const cy = e.touches && e.touches[0] ? e.touches[0].clientY : e.clientY;
+          return { x: cx - r.left, y: cy - r.top };
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+          if (performance.now() < canvasTapCooldown) return;
+          if (
+            letterModal.classList.contains('open') ||
+            lockModal.classList.contains('open') ||
+            treasureModal.classList.contains('open') ||
+            (spyglassModal && spyglassModal.classList.contains('open'))
+          ) return;
+
+          const p = getPoint(e);
+
+          if (
+            currentMood === 'night' &&
+            Math.hypot(p.x - secretStar.x, p.y - secretStar.y) <= secretStar.r
+          ) {
+            e.preventDefault();
+            e.stopPropagation();
+            openSpyglass();
+            return;
+          }
+
+          if (bottle.visible && Math.hypot(p.x - bottle.x, p.y - bottle.y) <= bottle.r) {
+            e.preventDefault();
+            e.stopPropagation();
+            spawnSparkles(bottle.x, bottle.y, 16, '#e7c06f');
+            openBottleLetter();
+            return;
+          }
+
+          if (Math.hypot(p.x - chest.x, p.y - chest.y) <= chest.r) {
+            e.preventDefault();
+            e.stopPropagation();
+            openChestLock();
+            return;
+          }
+
+          for (const pr of props) {
+            if (Math.hypot(p.x - pr.x, p.y - pr.y) < 34) {
+              e.preventDefault();
+              e.stopPropagation();
+              pr.pulse = 1;
+              spawnSparkles(pr.x, pr.y, 10, '#e7c06f');
+              return;
+            }
+          }
+
+          if (p.y > sandTop + 6) {
+            if (isInsideProtectedZone(p)) return;
+            drawing = true;
+            lastPt = p;
+            clearTimeout(strokeTimer);
+          }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!drawing) return;
+          const p = getPoint(e);
+          if (p.y > sandTop + 4 && p.y < H - 14) {
+            if (!isInsideProtectedZone(p) && !isInsideProtectedZone(lastPt)) {
+              excavate(lastPt, p);
+              hasStrokes = true;
+            }
+            lastPt = p;
+          }
+        });
+
+        function endStroke() {
+          if (!drawing) return;
+          drawing = false;
+          lastPt = null;
+          saveProgress();
+          if (phase === 0 && hasStrokes && !tide.active) {
+            phase = 1;
+            setCaption('El mar borra lo que pasa…');
+            saveProgress();
+            strokeTimer = setTimeout(() => {
+              triggerTide('erase', () => startTeQuieroPhase());
+            }, 950);
+          }
+        }
+        window.addEventListener('pointerup', endStroke);
+        window.addEventListener('pointercancel', endStroke);
+
+        tideBtn.addEventListener('click', () => {
+          if (phase === 0) {
+            phase = 1;
+            setCaption('El mar borra lo que pasa…');
+            triggerTide('erase', () => startTeQuieroPhase());
+          } else if (phase === 5) {
+            if (activeBottleIndex < BOTTLES_DATA.length - 1) sendNextBottle();
+            else triggerTide('protect');
+          } else {
+            triggerTide('protect');
+          }
+        });
+
+        function drawSky(t) {
+          const m = MOODS[currentMood];
+          const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+          sky.addColorStop(0, m.sky[0]);
+          sky.addColorStop(0.24, m.sky[1]);
+          sky.addColorStop(0.52, m.sky[2]);
+          sky.addColorStop(0.78, m.sky[3]);
+          sky.addColorStop(1, m.sky[4]);
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, W, horizon + 2);
+
+          stars.forEach((s) => {
+            const twinkle = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+            ctx.fillStyle = `rgba(255, 248, 232, ${s.a * twinkle * m.starAlpha})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          if (m.isNight) {
+            const sxStar = secretStar.x;
+            const syStar = secretStar.y;
+            const pulseStar = 0.72 + 0.28 * Math.sin(t * 2.2);
+
+            ctx.save();
+            // Anillo/onda expansiva sutil dorada-blanca para señalar que se puede tocar
+            const ringP = (t * 0.45) % 1;
+            const ringR = 12 + ringP * 34;
+            const ringA = (1 - ringP) * 0.65;
+            ctx.strokeStyle = `rgba(255, 238, 184, ${ringA})`;
+            ctx.lineWidth = 1.6 * (1 - ringP * 0.4);
+            ctx.beginPath();
+            ctx.arc(sxStar, syStar, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Halo radial más grande y luminoso
+            const haloRadius = 40 + pulseStar * 18;
+            const starHalo = ctx.createRadialGradient(sxStar, syStar, 1, sxStar, syStar, haloRadius);
+            starHalo.addColorStop(0, `rgba(255, 252, 230, ${0.95 * pulseStar})`);
+            starHalo.addColorStop(0.28, `rgba(255, 236, 178, ${0.52 * pulseStar})`);
+            starHalo.addColorStop(0.55, `rgba(218, 200, 255, ${0.26 * pulseStar})`);
+            starHalo.addColorStop(1, 'rgba(180, 165, 255, 0)');
+            ctx.fillStyle = starHalo;
+            ctx.beginPath();
+            ctx.arc(sxStar, syStar, haloRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Rayos en cruz más largos y nítidos
+            ctx.strokeStyle = `rgba(255, 250, 224, ${0.96 * pulseStar})`;
+            ctx.lineWidth = 2.0;
+            const rayL = 16 + pulseStar * 9;
+            ctx.beginPath();
+            ctx.moveTo(sxStar - rayL, syStar);
+            ctx.lineTo(sxStar + rayL, syStar);
+            ctx.moveTo(sxStar, syStar - rayL);
+            ctx.lineTo(sxStar, syStar + rayL);
+            ctx.stroke();
+
+            // Rayos diagonales más largos y nítidos
+            const diagL = 9 + pulseStar * 4.5;
+            ctx.lineWidth = 1.3;
+            ctx.strokeStyle = `rgba(238, 228, 255, ${0.84 * pulseStar})`;
+            ctx.beginPath();
+            ctx.moveTo(sxStar - diagL, syStar - diagL);
+            ctx.lineTo(sxStar + diagL, syStar + diagL);
+            ctx.moveTo(sxStar + diagL, syStar - diagL);
+            ctx.lineTo(sxStar - diagL, syStar + diagL);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(sxStar, syStar, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pequeñas chispas ocasionales saliendo de la estrella
+            if (Math.random() < 0.045) {
+              const angSp = Math.random() * Math.PI * 2;
+              const spdSp = 0.28 + Math.random() * 0.55;
+              sparkles.push({
+                x: sxStar + Math.cos(angSp) * 4,
+                y: syStar + Math.sin(angSp) * 4,
+                vx: Math.cos(angSp) * spdSp,
+                vy: Math.sin(angSp) * spdSp,
+                r: 1.0 + Math.random() * 1.4,
+                life: 0.85,
+                color: Math.random() > 0.35 ? '#fff6d6' : '#e6d8ff'
+              });
+            }
+
+            for (let i = 0; i < 3; i++) {
+              const ang = t * 1.15 + (i * Math.PI * 2) / 3;
+              const ox = sxStar + Math.cos(ang) * (15 + i * 2);
+              const oy = syStar + Math.sin(ang) * (11 + i * 1.5);
+              ctx.fillStyle = i === 1 ? 'rgba(224, 210, 255, 0.85)' : 'rgba(255, 238, 188, 0.9)';
+              ctx.beginPath();
+              ctx.arc(ox, oy, 1.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          const sx = W * 0.5;
+          const sy = m.isNight ? horizon * 0.46 : horizon - 10;
+          const maxHalo = Math.min(W, H) * (m.isNight ? 0.28 : 0.42);
+          const halo = ctx.createRadialGradient(sx, sy, 8, sx, sy, maxHalo);
+          halo.addColorStop(0, m.haloColor[0]);
+          halo.addColorStop(0.22, m.haloColor[1]);
+          halo.addColorStop(0.5, m.haloColor[2]);
+          halo.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(sx, sy, maxHalo, 0, Math.PI * 2);
+          ctx.fill();
+
+          const sunR = m.isNight ? Math.max(18, Math.min(28, W * 0.04)) : Math.max(22, Math.min(42, W * 0.052));
+          const disc = ctx.createLinearGradient(sx, sy - sunR, sx, sy + sunR);
+          disc.addColorStop(0, m.sunColor[0]);
+          disc.addColorStop(0.7, m.sunColor[1]);
+          disc.addColorStop(1, m.sunColor[2]);
+          ctx.fillStyle = disc;
+          ctx.beginPath();
+          if (m.isNight) ctx.arc(sx, sy, sunR, 0, Math.PI * 2);
+          else ctx.arc(sx, sy + 6, sunR, Math.PI, Math.PI * 2);
+          ctx.fill();
+
+          clouds.forEach((c) => {
+            c.x += c.vx;
+            if (c.x - c.w > W) c.x = -c.w;
+            ctx.save();
+            const cg = ctx.createLinearGradient(c.x, c.y - c.h, c.x, c.y + c.h * 0.8);
+            cg.addColorStop(0, `${m.cloudDark}${c.alpha * 0.55})`);
+            cg.addColorStop(0.65, `${m.cloudMid}${c.alpha * 0.55})`);
+            cg.addColorStop(1, `${m.cloudLit}${c.alpha * 0.72})`);
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.ellipse(c.x, c.y, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
+            ctx.ellipse(c.x - c.w * 0.25, c.y + 4, c.w * 0.3, c.h * 0.38, 0, 0, Math.PI * 2);
+            ctx.ellipse(c.x + c.w * 0.26, c.y + 5, c.w * 0.32, c.h * 0.4, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+
+          const lx = W * 0.84;
+          const ly = horizon;
+          ctx.save();
+          ctx.fillStyle = m.isNight ? '#0a0e1b' : '#1a1226';
+          ctx.beginPath();
+          ctx.moveTo(lx - 46, ly + 2);
+          ctx.quadraticCurveTo(lx - 20, ly - 15, lx + 6, ly - 11);
+          ctx.quadraticCurveTo(lx + 28, ly - 17, lx + 48, ly + 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillRect(lx - 3, ly - 38, 6, 28);
+          ctx.fillStyle = '#28183b';
+          ctx.fillRect(lx - 5, ly - 42, 10, 5);
+          const beamAngle = Math.sin(t * 0.52) * 0.34;
+          const beamAlpha = (m.isNight ? 0.26 : 0.13) + 0.08 * Math.cos(t * 0.52);
+          const bg = ctx.createLinearGradient(lx, ly - 39, lx - 140, ly - 39);
+          bg.addColorStop(0, `rgba(255, 232, 168, ${beamAlpha})`);
+          bg.addColorStop(1, 'rgba(255, 232, 168, 0)');
+          ctx.translate(lx, ly - 39);
+          ctx.rotate(beamAngle);
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.moveTo(0, -1);
+          ctx.lineTo(-140, -16);
+          ctx.lineTo(-140, 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          ctx.strokeStyle = m.isNight ? 'rgba(200, 215, 240, 0.3)' : 'rgba(18, 10, 24, 0.6)';
+          birds.forEach((b) => {
+            b.x += b.vx;
+            if (b.x > W + 40) b.x = -40;
+            const flap = Math.sin(t * 3.3 + b.phase) * 4.2 * b.scale;
+            const s = 8.5 * b.scale;
+            ctx.lineWidth = Math.max(1, 1.3 * b.scale);
+            ctx.beginPath();
+            ctx.moveTo(b.x - s, b.y - flap);
+            ctx.quadraticCurveTo(b.x - s * 0.4, b.y - 3 * b.scale, b.x, b.y);
+            ctx.quadraticCurveTo(b.x + s * 0.4, b.y - 3 * b.scale, b.x + s, b.y - flap);
+            ctx.stroke();
+          });
+        }
+
+        function drawWaveLayer(t, shoreY, foamAlpha) {
+          const m = MOODS[currentMood];
+          const sea = ctx.createLinearGradient(0, horizon, 0, shoreY + 18);
+          sea.addColorStop(0, m.sea[0]);
+          sea.addColorStop(0.45, m.sea[1]);
+          sea.addColorStop(0.82, m.sea[2]);
+          sea.addColorStop(1, m.sea[3]);
+          ctx.fillStyle = sea;
+          ctx.fillRect(0, horizon, W, Math.max(0, shoreY - horizon + 8));
+
+          for (let i = 0; i < 26; i++) {
+            const p = i / 25;
+            const y = horizon + 3 + p * (shoreY - horizon) * 0.96;
+            const x = W * 0.5 + Math.sin(t * 1.7 + i * 0.9) * (6 + p * 20);
+            const w = 12 + p * 74 + Math.cos(t * 2.2 + i) * 6;
+            const alpha = (0.44 - p * 0.28) * (0.75 + 0.25 * Math.sin(t * 2.0 + i));
+            ctx.fillStyle = `${m.glint}${Math.max(0.05, alpha)})`;
+            ctx.fillRect(x - w * 0.5, y, w, 1.4 + p * 1.3);
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(0, horizon);
+          ctx.lineTo(W, horizon);
+          for (let x = W; x >= 0; x -= 12) {
+            const y = shoreY + Math.sin(x * 0.013 + t * 1.25) * 8.5 + Math.cos(x * 0.036 - t * 0.95) * 3.2;
+            ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fillStyle = m.isNight ? 'rgba(92, 138, 188, 0.32)' : 'rgba(130, 192, 202, 0.42)';
+          ctx.fill();
+
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 12) {
+            const y = shoreY - 5 + Math.sin(x * 0.017 + t * 1.35 + 0.7) * 8 + Math.cos(x * 0.041 - t * 0.9) * 3;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(236, 248, 250, ${0.38 * foamAlpha})`;
+          ctx.lineWidth = 9;
+          ctx.stroke();
+
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 12) {
+            const y = shoreY + Math.sin(x * 0.013 + t * 1.25) * 8.5 + Math.cos(x * 0.036 - t * 0.95) * 3.2;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(255, 252, 245, ${0.86 * foamAlpha})`;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          if (Math.random() < 0.5 * foamAlpha) {
+            bubbles.push({
+              x: Math.random() * W,
+              y: shoreY + (Math.random() - 0.5) * 14,
+              r: 1.2 + Math.random() * 2.6,
+              life: 1
+            });
+          }
+        }
+
+        function drawChest(t) {
+          chest.glowBoost = Math.max(0, chest.glowBoost - 0.018);
+          const x = chest.x, y = chest.y;
+          const pulse = 0.5 + 0.5 * Math.sin(t * 2.6);
+
+          let wiggle = 0;
+          if (!chest.opened) {
+            const cycle = t % 3.6;
+            if (cycle < 0.55) {
+              wiggle = Math.sin(cycle * 28) * 0.075 * (1 - cycle / 0.55);
+            }
+            if (Math.random() < 0.035) {
+              sparkles.push({
+                x: x + (Math.random() - 0.5) * 44,
+                y: y - 4 + (Math.random() - 0.5) * 24,
+                vx: (Math.random() - 0.5) * 0.35,
+                vy: -0.5 - Math.random() * 0.65,
+                r: 1.1 + Math.random() * 1.4,
+                life: 0.9,
+                color: '#ffe8a8'
+              });
+            }
+          }
+
+          ctx.save();
+
+          ctx.fillStyle = 'rgba(18, 8, 12, 0.44)';
+          ctx.beginPath();
+          ctx.ellipse(x + 3, y + 20, 36, 10.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          const gIntensity = chest.opened
+            ? (0.45 + 0.14 * pulse)
+            : (0.34 + 0.22 * pulse + 0.25 * chest.glowBoost);
+          const haloR = (chest.opened ? 62 : 66) + pulse * 8 + chest.glowBoost * 18;
+          const halo = ctx.createRadialGradient(x, y - 4, 4, x, y - 4, haloR);
+          halo.addColorStop(0, `rgba(255, 224, 138, ${gIntensity})`);
+          halo.addColorStop(0.5, `rgba(231, 178, 82, ${gIntensity * 0.42})`);
+          halo.addColorStop(1, 'rgba(231, 178, 82, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(x, y - 4, haloR, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (!chest.opened) {
+            const ringP = (t * 0.45 + 0.5) % 1;
+            const ringR = 26 + ringP * 38;
+            const ringA = (1 - ringP) * 0.58;
+            ctx.strokeStyle = `rgba(255, 228, 146, ${ringA})`;
+            ctx.lineWidth = 1.8 * (1 - ringP * 0.35);
+            ctx.beginPath();
+            ctx.arc(x - 2, y - 1, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.translate(x, y + 18);
+          ctx.rotate(wiggle);
+          ctx.translate(-x, -(y + 18));
+
+          if (chest.opened) {
+            ctx.fillStyle = '#2d180a';
+            ctx.strokeStyle = '#1b0d05';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(x - 28, y - 4);
+            ctx.lineTo(x - 32, y - 24);
+            ctx.quadraticCurveTo(x, y - 34, x + 32, y - 24);
+            ctx.lineTo(x + 28, y - 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#b9934c';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(x - 16, y - 27);
+            ctx.lineTo(x - 15, y - 4);
+            ctx.moveTo(x + 16, y - 27);
+            ctx.lineTo(x + 15, y - 4);
+            ctx.stroke();
+
+            const inner = ctx.createLinearGradient(x, y - 14, x, y + 4);
+            inner.addColorStop(0, '#fff2b8');
+            inner.addColorStop(0.5, '#e6b14c');
+            inner.addColorStop(1, '#5a3614');
+            ctx.fillStyle = inner;
+            ctx.beginPath();
+            ctx.moveTo(x - 25, y - 4);
+            ctx.lineTo(x - 22, y - 12);
+            ctx.lineTo(x + 22, y - 12);
+            ctx.lineTo(x + 25, y - 4);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#3b2110';
+            ctx.strokeStyle = '#1d0f06';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(x + 24, y - 4);
+            ctx.lineTo(x + 31, y - 8);
+            ctx.quadraticCurveTo(x + 30, y - 22, x + 22, y - 20);
+            ctx.lineTo(x + 24, y - 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = '#2e190b';
+          ctx.beginPath();
+          ctx.moveTo(x + 24, y - 4);
+          ctx.lineTo(x + 31, y - 8);
+          ctx.lineTo(x + 31, y + 13);
+          ctx.lineTo(x + 24, y + 19);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#1a0c05';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          const woodFront = ctx.createLinearGradient(x - 28, y - 4, x - 28, y + 19);
+          woodFront.addColorStop(0, '#724322');
+          woodFront.addColorStop(0.5, '#512d16');
+          woodFront.addColorStop(1, '#321a0b');
+          ctx.fillStyle = woodFront;
+          drawRoundRect(ctx, x - 28, y - 4, 52, 23, 3);
+          ctx.fill();
+          ctx.strokeStyle = '#1b0d05';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(20, 9, 4, 0.45)';
+          ctx.lineWidth = 1;
+          [y + 3, y + 11].forEach((py) => {
+            ctx.beginPath();
+            ctx.moveTo(x - 27, py);
+            ctx.lineTo(x + 23, py);
+            ctx.stroke();
+          });
+
+          if (!chest.opened) {
+            const lidGrad = ctx.createLinearGradient(x - 29, y - 22, x - 29, y - 3);
+            lidGrad.addColorStop(0, '#8d552c');
+            lidGrad.addColorStop(0.55, '#64381b');
+            lidGrad.addColorStop(1, '#3e210e');
+            ctx.fillStyle = lidGrad;
+            ctx.beginPath();
+            ctx.moveTo(x - 29, y - 4);
+            ctx.quadraticCurveTo(x - 2, y - 25, x + 25, y - 4);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#1b0d05';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(255, 218, 165, 0.25)';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(x - 22, y - 9);
+            ctx.quadraticCurveTo(x - 2, y - 21, x + 18, y - 9);
+            ctx.stroke();
+          }
+
+          const strapGrad = ctx.createLinearGradient(x, y - 20, x, y + 20);
+          strapGrad.addColorStop(0, '#dfbb6b');
+          strapGrad.addColorStop(0.5, '#a8813c');
+          strapGrad.addColorStop(1, '#6f511f');
+          ctx.fillStyle = strapGrad;
+
+          ctx.fillRect(x - 21, y - 4, 4.5, 23);
+          ctx.fillRect(x + 12.5, y - 4, 4.5, 23);
+          if (!chest.opened) {
+            ctx.fillRect(x - 21, y - 14.5, 4.5, 11);
+            ctx.fillRect(x + 12.5, y - 14.5, 4.5, 11);
+          }
+          ctx.fillRect(x - 28, y + 14, 7, 5);
+          ctx.fillRect(x + 17, y + 14, 7, 5);
+
+          ctx.fillStyle = '#fae19e';
+          const rivets = [
+            [x - 18.8, y + 1], [x - 18.8, y + 9], [x - 18.8, y + 16],
+            [x + 14.8, y + 1], [x + 14.8, y + 9], [x + 14.8, y + 16]
+          ];
+          rivets.forEach(([rx, ry]) => {
+            ctx.beginPath();
+            ctx.arc(rx, ry, 1.15, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          const lockX = x - 2;
+          const lockY = y - 1;
+          ctx.strokeStyle = chest.opened ? '#ffe9a8' : '#d8b460';
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          ctx.arc(lockX, lockY - 3, 4.2, Math.PI, Math.PI * 2);
+          ctx.stroke();
+
+          const lockGrad = ctx.createLinearGradient(lockX - 6, lockY - 3, lockX + 6, lockY + 8);
+          lockGrad.addColorStop(0, '#f3d485');
+          lockGrad.addColorStop(0.55, '#b68b3d');
+          lockGrad.addColorStop(1, '#6d4e1b');
+          ctx.fillStyle = lockGrad;
+          ctx.strokeStyle = '#2c1b09';
+          ctx.lineWidth = 1;
+          drawRoundRect(ctx, lockX - 6, lockY - 2, 12, 11, 2.5);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#261408';
+          ctx.beginPath();
+          ctx.arc(lockX, lockY + 2.5, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(lockX - 0.8, lockY + 3, 1.6, 3.2);
+
+          if (!chest.opened) {
+            ctx.fillStyle = `rgba(255, 248, 210, ${0.38 + 0.42 * pulse})`;
+            ctx.beginPath();
+            ctx.arc(lockX - 2.5, lockY, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        function drawProps(t) {
+          props.forEach((pr) => {
+            pr.pulse = Math.max(0, pr.pulse - 0.03);
+            ctx.save();
+            ctx.translate(pr.x, pr.y);
+            ctx.rotate(pr.rot);
+            const sc = pr.scale * (1 + pr.pulse * 0.22);
+            ctx.scale(sc, sc);
+
+            ctx.fillStyle = 'rgba(28, 14, 20, 0.36)';
+            ctx.beginPath();
+            ctx.ellipse(2, 4, 11, 6.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (pr.kind === 'star') {
+              const sg = ctx.createRadialGradient(-2, -2, 1, 0, 0, 12);
+              sg.addColorStop(0, '#ffd4c2');
+              sg.addColorStop(0.65, '#db8b79');
+              sg.addColorStop(1, '#944a44');
+              ctx.fillStyle = sg;
+              ctx.beginPath();
+              for (let i = 0; i < 10; i++) {
+                const r = i % 2 === 0 ? 11.5 : 4.5;
+                const a = (i * Math.PI) / 5;
+                if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+                else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+              }
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              const cg = ctx.createRadialGradient(-2, -2, 1, 0, 0, 12);
+              cg.addColorStop(0, '#fff4e6');
+              cg.addColorStop(0.7, '#dfcbb8');
+              cg.addColorStop(1, '#9e7c6d');
+              ctx.fillStyle = cg;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, 11.5, 8.5, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.strokeStyle = 'rgba(110, 76, 68, 0.42)';
+              ctx.lineWidth = 0.9;
+              for (let i = -2; i <= 2; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, 6);
+                ctx.lineTo(i * 3.5, -7);
+                ctx.stroke();
+              }
+            }
+            ctx.restore();
+          });
+
+          drawChest(t);
+        }
+
+        function drawBottle(t) {
+          if (!bottle.visible) return;
+
+          ctx.save();
+          ctx.translate(bottle.x, bottle.y);
+          ctx.rotate(bottle.rot);
+
+          ctx.fillStyle = bottle.inWave ? 'rgba(16, 26, 36, 0.25)' : 'rgba(20, 10, 18, 0.42)';
+          ctx.beginPath();
+          ctx.ellipse(-2, 13, 33, 8.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (bottle.deposited && bottle.foamAlpha > 0.02) {
+            ctx.strokeStyle = `rgba(255, 250, 240, ${bottle.foamAlpha})`;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(0, 6, 38, 12, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          const glassGrad = ctx.createLinearGradient(-30, -14, -30, 14);
+          glassGrad.addColorStop(0, 'rgba(195, 238, 242, 0.65)');
+          glassGrad.addColorStop(0.45, 'rgba(125, 198, 204, 0.36)');
+          glassGrad.addColorStop(1, 'rgba(72, 138, 148, 0.68)');
+
+          ctx.beginPath();
+          ctx.moveTo(-28, -12);
+          ctx.lineTo(4, -12);
+          ctx.bezierCurveTo(13, -12, 16, -6, 22, -6);
+          ctx.lineTo(31, -6);
+          ctx.lineTo(31, 6);
+          ctx.lineTo(22, 6);
+          ctx.bezierCurveTo(16, 6, 13, 12, 4, 12);
+          ctx.lineTo(-28, 12);
+          ctx.quadraticCurveTo(-33, 12, -33, 0);
+          ctx.quadraticCurveTo(-33, -12, -28, -12);
+          ctx.closePath();
+          ctx.fillStyle = glassGrad;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(235, 252, 255, 0.88)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          const scrollGrad = ctx.createLinearGradient(-22, -6, -22, 6);
+          scrollGrad.addColorStop(0, '#fff2d2');
+          scrollGrad.addColorStop(0.5, '#e8cfa0');
+          scrollGrad.addColorStop(1, '#c4a472');
+          ctx.fillStyle = scrollGrad;
+          drawRoundRect(ctx, -23, -6, 28, 12, 2);
+          ctx.fill();
+          ctx.fillStyle = '#b9444c';
+          ctx.fillRect(-10, -6.5, 4, 13);
+
+          ctx.strokeStyle = '#c9a679';
+          ctx.lineWidth = 1.6;
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            ctx.moveTo(23 + i * 2.2, -6.5);
+            ctx.lineTo(22 + i * 2.2, 6.5);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#b4804c';
+          drawRoundRect(ctx, 29, -5, 9, 10, 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-24, -8);
+          ctx.lineTo(2, -8);
+          ctx.stroke();
+
+          if (bottle.deposited) {
+            const glowA = 0.24 + 0.16 * Math.sin(t * 2.6);
+            ctx.strokeStyle = `rgba(231, 192, 111, ${glowA})`;
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 42, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+
+        let lastTime = performance.now();
+        function frame(now) {
+          const dt = Math.min(0.05, (now - lastTime) * 0.001);
+          lastTime = now;
+          const t = now * 0.001;
+
+          wetAlpha = Math.max(0.16, wetAlpha - dt * 0.015);
+          if (bottle.deposited && bottle.foamAlpha > 0) {
+            bottle.foamAlpha = Math.max(0, bottle.foamAlpha - dt * 0.14);
+          }
+
+          ctx.clearRect(0, 0, W, H);
+          drawSky(t);
+
+          const baseShoreY = horizon + (H - horizon) * 0.24 + Math.sin(t * 0.6) * 5;
+          drawWaveLayer(t, baseShoreY, 0.75);
+
+          ctx.drawImage(sandLayer, 0, sandTop);
+
+          if (wetReachY > sandTop && wetAlpha > 0.02) {
+            const wetH = Math.min(tideMaxY, wetReachY) - sandTop;
+            const wg = ctx.createLinearGradient(0, sandTop, 0, sandTop + wetH);
+            wg.addColorStop(0, `rgba(24, 16, 26, ${0.42 * wetAlpha})`);
+            wg.addColorStop(0.65, `rgba(255, 232, 198, ${0.18 * wetAlpha})`);
+            wg.addColorStop(1, 'rgba(255, 232, 198, 0)');
+            ctx.fillStyle = wg;
+            ctx.fillRect(0, sandTop, W, wetH);
+          }
+
+          ctx.drawImage(strokeLayer, 0, 0);
+
+          if (carveProgress > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(0, 0, W * carveProgress, H);
+            ctx.clip();
+            ctx.drawImage(textCarveLayer, 0, 0);
+            ctx.restore();
+          }
+
+          if (heartProgress > 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(W * 0.5 - W * 0.5 * heartProgress, 0, W * heartProgress, H);
+            ctx.clip();
+            ctx.drawImage(heartCarveLayer, 0, 0);
+            ctx.restore();
+          }
+
+          if (tide.active) {
+            tide.p += dt / tide.duration;
+            const clamped = Math.min(1, tide.p);
+            const curve = Math.sin(clamped * Math.PI);
+            const shoreY = baseShoreY + (tideMaxY - baseShoreY) * curve;
+            wetReachY = Math.max(wetReachY, shoreY);
+            wetAlpha = Math.max(wetAlpha, 0.9);
+
+            if (tide.mode === 'bottle' && bottle.inWave) {
+              if (clamped <= 0.5) {
+                bottle.x = W * 0.5 + Math.sin(t * 2.2) * 14;
+                bottle.y = shoreY - 6 + Math.sin(t * 3.1) * 4;
+                bottle.rot = -0.25 + Math.sin(t * 2.6) * 0.16;
+              } else {
+                bottle.inWave = false;
+                bottle.deposited = true;
+                bottle.rot = -0.32;
+                bottle.foamAlpha = 0.78;
+              }
+            }
+
+            drawWaveLayer(t * 1.1, shoreY, 1);
+
+            if (clamped >= 0.5 && !tide.peakHandled) {
+              tide.peakHandled = true;
+              if (tide.mode === 'erase') {
+                strokeCtx.clearRect(0, 0, W, H);
+                hasStrokes = false;
+              }
+            }
+
+            if (tide.p >= 1) {
+              tide.active = false;
+              const cb = tide.onDone;
+              tide.onDone = null;
+              saveProgress();
+              if (cb) cb();
+            }
+          }
+
+          drawProps(t);
+          drawBottle(t);
+
+          for (let i = thrownGrains.length - 1; i >= 0; i--) {
+            const g = thrownGrains[i];
+            g.x += g.vx; g.y += g.vy; g.vy += 0.14; g.life -= 0.03;
+            if (g.life <= 0) { thrownGrains.splice(i, 1); continue; }
+            ctx.fillStyle = `rgba(248, 224, 188, ${g.life})`;
+            ctx.fillRect(g.x, g.y, g.r, g.r);
+          }
+
+          for (let i = bubbles.length - 1; i >= 0; i--) {
+            const b = bubbles[i];
+            b.life -= 0.012;
+            if (b.life <= 0) { bubbles.splice(i, 1); continue; }
+            ctx.fillStyle = `rgba(255, 252, 246, ${b.life * 0.6})`;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          for (let i = sparkles.length - 1; i >= 0; i--) {
+            const s = sparkles[i];
+            s.x += s.vx; s.y += s.vy; s.life -= 0.022;
+            if (s.life <= 0) { sparkles.splice(i, 1); continue; }
+            ctx.fillStyle = s.color;
+            ctx.globalAlpha = s.life;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      } catch (err) {
+        console.error('Error al inicializar la escena:', err);
+      }
+    })();
+  </script>
+</body>
+</html>
